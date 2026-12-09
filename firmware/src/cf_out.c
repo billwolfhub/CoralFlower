@@ -831,6 +831,8 @@ static void cf_audio_block(uint32_t n)
         cf_apply(&cf_evq[cf_evq_r % CF_EVQ]);
         cf_evq_r++;
     }
+    if (cfp_sync_owed)                           /* (keys let go: the chord they leave, once: cf_play.c cfp_key) */
+        cfp_sync(1);
     CF_SEG(VLS_EVQ);                             /* (voice.c: 85 AUDIO STATS, where a step's burst goes) */
     cf_clock_mode();
     CF_SEG(VLS_MODE);

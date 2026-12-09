@@ -447,6 +447,7 @@ static int cfp_same(const uint8_t *a, int n, const uint8_t *b, int m)
 }
 
 /* the parts follow the chord model. how: 0 a fresh strike (a root key went down), 1 a change under held keys */
+static uint8_t cfp_sync_owed;                        /* a key let go since the last sync (cfp_key) */
 static void cfp_sync(int how)
 {
     const cf_chord_out_t *o = &cfc.out;
@@ -475,6 +476,7 @@ static void cfp_sync(int how)
                always && !o->single && mv ? 3 : how == 0 ? 0 : 1;
     int bmode = strike && cfp.nb && mb ? 4 : glide && cfp.nb && mb ? notes : always && !cfp.nb && mb && cfp.nlb ? 3 :
                 how == 0 ? 0 : 1;
+    cfp_sync_owed = 0;
     if (m && (!cfp.n || how == 0))
         cfp.onset++;
 #ifdef CF_TRACE                                      /* (the headless runner, -DCF_TRACE: every change) */
@@ -523,7 +525,14 @@ static void cfp_key(int key, int down)
         cfp.root_ms = cf_now_ms;
     if (!cf_chord_key(&cfc, key, down))
         return;
-    cfp_sync(role == CF_ROLE_ROOT && down ? 0 : 1);
+    if (!down) {                                     /* a key let go: the chord follows once the block's other events
+                                                      * are in (cfp_sync_owed, cf_out.c cf_audio_block). Two roots let
+                                                      * go in one scan went one at a time: the first fell back to the
+                                                      * other, still down, and MIDI out struck its chord for 0 ms */
+        cfp_sync_owed = 1;
+        return;
+    }
+    cfp_sync(role == CF_ROLE_ROOT ? 0 : 1);
 }
 
 static void cfp_config(void)                         /* CFE_CONFIG: the UI's settings */
