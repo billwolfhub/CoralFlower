@@ -399,9 +399,9 @@ static void ui_knob_info(int k, cf_knob_t *o)
         case GLO_DISPLAY: /* Display */
             if (k == 0) { kfmt(o->name, 12, "COLOR"); kfmt(o->val, 14, CF_THEMES[cs.accent % CF_NTHEMES].name); }
             if (k == 1) {
-                static const char *const BD[FL_NBD] = {"Scene", "Ripples", "None"};
+                static const char *const BD[CF_NBD] = {"Scene", "Ripples", "None", "Plain"};
                 kfmt(o->name, 12, "BACKDROP");
-                kfmt(o->val, 14, BD[cs.backdrop % FL_NBD]);
+                kfmt(o->val, 14, BD[cs.backdrop % CF_NBD]);
             }
             if (k == 2) { kfmt(o->name, 12, "BOOT SND"); kfmt(o->val, 14, cs.boot_sound ? "On" : "Off"); }
             break;
@@ -640,7 +640,7 @@ static void ui_knob_turn(int k, int d)
             if (k == 0)
                 cs.accent = (uint8_t)wrapi(cs.accent + d, CF_NTHEMES);
             if (k == 1)
-                cs.backdrop = (uint8_t)wrapi(cs.backdrop + d, FL_NBD);
+                cs.backdrop = (uint8_t)wrapi(cs.backdrop + d, CF_NBD);
             if (k == 2) {
                 cs.boot_sound = (uint8_t)(d > 0);
                 if (cs.boot_sound)
@@ -1894,7 +1894,7 @@ static void cf_feed_plant(uint32_t dt)
     /* the Top algorithms grow a plant, the Side ones a coral coloured by the key */
     flora_set_species(&flo, cs.chord.algo >= CF_ALG_SIDE ? FL_SP_CORAL : FL_SP_PLANT);
     flora_set_key(&flo, cs.chord.tonic);
-    flo.backdrop = cs.backdrop;
+    flo.backdrop = cf_flora_bd();
     /* what the flower shows: the keys' chord while they sound, else the sequencer's CHORDS track's while it plays,
      * as if played by hand (0.5, the owner: "то, что играется в секвенсоре я бы хотел, чтобы на главной
      * отображалось на цветочке"), else nothing */

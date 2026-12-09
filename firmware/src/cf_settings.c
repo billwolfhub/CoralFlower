@@ -133,7 +133,7 @@ static void cfs_sanitize(cf_set_t *s)
     if (s->ch_layer > 15u) s->ch_layer = d.ch_layer;
     if (s->ch_drums > 15u) s->ch_drums = d.ch_drums;
     if (s->click >= CF_NCLICKS) s->click = d.click;
-    if (s->backdrop >= FL_NBD) s->backdrop = d.backdrop;
+    if (s->backdrop >= CF_NBD) s->backdrop = d.backdrop;
     s->glide_always = s->glide_always != 0;
     s->bass_on = s->bass_on != 0;
     s->octaver = s->octaver != 0;

@@ -264,28 +264,40 @@ static void draw_knobs(void)
 /* ------------------------------------------------------------------ view --- */
 static void draw_plant(int y0)
 {
-    fb_blit2x(0, y0, fl_px, FLW, FLH);
+    if (cf_plain())                              /* (Plain: no plant, no scene; what is drawn over it stays) */
+        fb_rect(0, y0, FLW * 2, FLH * 2, FL_BG);
+    else
+        fb_blit2x(0, y0, fl_px, FLW, FLH);
 }
 
 /* the chord's name, big, over the plant (sharp and flat as signs) */
 /* HOME's chord name, its capitals' tops on the line `cap` (the key's in the corner): the root big, what follows it
  * (quality, extensions, bass) small at the top, as a chord symbol is written, then the scale degree; single notes
  * (Off) all big. (The UI face's capitals begin 3 rows under its cell, 6 at 2x.) */
-static void draw_chord_name(int x, int cap, const char *name, const char *small, int single)
+/* s: the size, 1 as HOME has it (the root 2x, the rest 1x), 2 twice that (Plain). measure: only the width, drawn
+ * nothing */
+static int chord_name_at(int x, int cap, const char *name, const char *small, int single, int s, int measure)
 {
     char b[20], r[4];
-    int n = single ? (int)str_len(name) : 1 + (name[0] && (name[1] == '#' || name[1] == 'b'));
+    int x0 = x, n = single ? (int)str_len(name) : 1 + (name[0] && (name[1] == '#' || name[1] == 'b'));
     str_cpy(r, name, (uint32_t)(n < 3 ? n : 3) + 1u);
     fb_signs(single ? name : r, b, sizeof b);
-    x += fb_text_halo(&CF_FONT_UI, x, cap - 6, b, FL_INK, FL_BG, 2);
+    x += measure ? fb_text_w(&CF_FONT_UI, b, 2 * s) : fb_text_halo(&CF_FONT_UI, x, cap - 6 * s, b, FL_INK, FL_BG, 2 * s);
     if (!single && name[n]) {
         fb_signs(name + n, b, sizeof b);
-        x += 1 + fb_text_halo(&CF_FONT_UI, x + 1, cap - 3, b, FL_INK, FL_BG, 1);
+        x += s + (measure ? fb_text_w(&CF_FONT_UI, b, s) :
+                  fb_text_halo(&CF_FONT_UI, x + s, cap - 3 * s, b, FL_INK, FL_BG, s));
     }
     if (small && small[0]) {
         fb_signs(small, b, sizeof b);
-        fb_text_halo(&CF_FONT_UI, x + 6, cap - 3, b, FL_INK2, FL_BG, 1);
+        x += 6 * s + (measure ? fb_text_w(&CF_FONT_UI, b, s) :
+                      fb_text_halo(&CF_FONT_UI, x + 6 * s, cap - 3 * s, b, FL_INK2, FL_BG, s));
     }
+    return x - x0;
+}
+static void draw_chord_name(int x, int cap, const char *name, const char *small, int single)
+{
+    chord_name_at(x, cap, name, small, single, 1, 0);
 }
 
 /* the hints: the controls a screen gives another role, as JIANT shows them, each control's name on a light chip and

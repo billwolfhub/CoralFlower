@@ -180,7 +180,9 @@ static void cv_backdrop_thumb(int x, int y, int w, int h, uint32_t bd, int on)
     int coral = flo.species == FL_SP_CORAL, i;
     uint8_t base = coral ? FL_S0 : FL_L0;
     fb_rect(x, y, w, h, FL_BG);
-    if (bd != FL_BD_NONE)
+    if (bd == CF_BD_PLAIN)
+        fb_text_c(&CF_FONT_UI, x + w / 2, y + h / 2 - 7, "Aa", FL_INK, 1);
+    else if (bd != FL_BD_NONE)
         for (i = 0; i < 4; i++)                  /* the sky / the water, darker up */
             fb_rect(x, y + h * i / 4, w, h / 4 + 1, (uint8_t)(base + (coral ? 3 - i : i)));
     if (bd == FL_BD_SCENE) {
@@ -213,7 +215,7 @@ static void cv_backdrop_thumb(int x, int y, int w, int h, uint32_t bd, int on)
 }
 static void view_display(int x0)
 {
-    static const char *const BD[FL_NBD] = {"Scene", "Ripples", "None"};
+    static const char *const BD[CF_NBD] = {"Scene", "Ripples", "None", "Plain"};
     int i, n = CF_NTHEMES, sw = 14, gap = 6, tw = n * sw + (n - 1) * gap, x = x0 + (216 - tw) / 2, y = VIEW_Y + 4;
     for (i = 0; i < n; i++) {
         int on = i == cs.accent % CF_NTHEMES, xx = x + i * (sw + gap);
@@ -228,8 +230,9 @@ static void view_display(int x0)
         }
     }
     y += sw + 18;
-    for (i = 0; i < FL_NBD; i++) {
-        int w = 52, xx = x0 + 108 - (3 * w + 2 * 16) / 2 + i * (w + 16), on = (uint32_t)i == cs.backdrop % FL_NBD;
+    for (i = 0; i < CF_NBD; i++) {
+        int w = 44, xx = x0 + 108 - (CF_NBD * w + (CF_NBD - 1) * 10) / 2 + i * (w + 10);
+        int on = (uint32_t)i == cs.backdrop % CF_NBD;
         cv_backdrop_thumb(xx, y, w, 28, (uint32_t)i, on);
         fb_text_c(&CF_FONT_UI, xx + w / 2, y + 32, BD[i], on ? FL_INK : FL_INK3, 1);
     }

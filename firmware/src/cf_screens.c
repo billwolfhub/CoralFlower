@@ -186,7 +186,17 @@ static void draw_home(void)
     flora_render(&flo, &fl_cv);
     draw_plant(Y_VIEW);
     name_update();
-    if (cu_name[0])
+    if (cu_name[0] && cf_plain()) {              /* (Plain: as big as fits, three times or twice, in the middle; too
+                                                  * wide even so: as usual) */
+        int s, w = 0;
+        for (s = 3; s >= 2; s--)
+            if ((w = chord_name_at(0, 0, cu_name, cu_name_sub, cu_name_single, s, 1)) <= FB_W - 8)
+                break;
+        if (s >= 2)
+            chord_name_at((FB_W - w) / 2, Y_VIEW + 52 + 6 * s, cu_name, cu_name_sub, cu_name_single, s, 0);
+        else
+            draw_chord_name(6, Y_VIEW + 7, cu_name, cu_name_sub, cu_name_single);
+    } else if (cu_name[0])
         draw_chord_name(6, Y_VIEW + 7, cu_name, cu_name_sub, cu_name_single);   /* (C MAJ's caps are at + 7) */
     /* the key in the corner */
     if (cs.chord.quantize != CF_Q_OFF) {

@@ -97,6 +97,14 @@ typedef struct {
 
 static cf_set_t cs;
 
+/* BACKDROP Plain (billwolfhub fork): no plant and no scene on any screen, only text and frames, HOME's chord name
+ * big. Kept in cs.backdrop past flora's own (FL_NBD): the record's size stays, and an older build reads it as out of
+ * range and takes Scene */
+#define CF_BD_PLAIN ((uint8_t)FL_NBD)
+#define CF_NBD (FL_NBD + 1)
+static int cf_plain(void) { return cs.backdrop == CF_BD_PLAIN; }
+static uint8_t cf_flora_bd(void) { return cf_plain() ? (uint8_t)FL_BD_NONE : cs.backdrop; }
+
 static void cs_defaults(cf_set_t *s)
 {
     cf_chord_defaults(&s->chord);
@@ -252,6 +260,15 @@ static void cf_palette_build(void)
     }
     for (i = 0; i < 8u; i++)
         cf_pal[56 + i] = fl_back_rgb[i];
+    if (cf_plain()) {                            /* Plain: white on black, neutral greys for the panels (no scene
+                                                  * uses the dusk / water entries then) */
+        static const uint32_t PLAIN[7] = {0x000000, 0x141414, 0x2A2A2A, 0x444444, 0xFFFFFF, 0xD0D0D0, 0x8C8C8C};
+        static const uint32_t PANEL[4] = {0x0A0A0A, 0x1E1E1E, 0x383838, 0x505050};
+        for (i = 0; i < 7u; i++)
+            cf_pal[i] = PLAIN[i];
+        for (i = 0; i < 4u; i++)
+            cf_pal[FL_L0 + i] = cf_pal[FL_S0 + i] = PANEL[i];
+    }
 #if !defined CF_EMU && !defined CF_PANEL_PLAIN
     for (i = 0; i < 64u; i++)
         cf_pal[i] = cf_panel_fix(cf_pal[i], i >= FL_RAMP0);
